@@ -8,20 +8,17 @@ using namespace std;
 // #define MOD 1000000007
 // #define MOD 998244353
 
-vector<int> zfun(const string& s) {
-    int n = (int)s.size(), l = 0, r = 0;
-    vector<int> z(n);
+vector<int> pfun(const string& s) {
+    int n = (int)s.size(), j = 0;
+    vector<int> pi(n);
 
     for(int i = 1; i < n; i++) {
-        if(i <= r) z[i] = min(r-i+1, z[i-l]);
-        while(i+z[i] < n && s[z[i]] == s[i+z[i]]) z[i]++;
-        if(i+z[i]-1 > r) {
-            l = i;
-            r = i+z[i]-1;
-        }
+        while(j > 0 && s[i] != s[j]) j = pi[j-1];
+        if(s[i] == s[j]) j++;
+        pi[i] = j;
     }
 
-    return z;
+    return pi;
 }
 
 void solve(const string& s) {
@@ -29,16 +26,14 @@ void solve(const string& s) {
     string rs = s; reverse(all(rs));
     string t = rs+"#"+s;
 
-    vector<int> z = zfun(t);
-    int best = 0;
+    int n = s.length();
+    vector<int> pi = pfun(t);
+       
+    string end = s.substr(0, n-pi.back());
+    reverse(all(end));
 
-    for(int i = t.length()-1; i > s.length(); i--) {
-        if(z[i] != t.length()-i) continue;
-        best = z[i];
-    }
+    cout << s+end << '\n';
 
-    cout << s+rs.substr(best) << '\n';
-    
 }
 
 signed main() {
