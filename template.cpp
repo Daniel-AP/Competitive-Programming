@@ -10,7 +10,9 @@ using namespace std;
 
 void solve() {
 
-    
+    // Express the mathematical form
+    // Focus on different definitions
+    // Look for invariants in operations
     
 }
 
