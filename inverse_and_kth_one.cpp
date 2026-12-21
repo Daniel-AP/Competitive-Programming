@@ -14,14 +14,12 @@ struct Lazy {
     bool is_zero() { return v == 0; }
 };
 struct Mono {
-    int v;
+    int s;
     static Mono zero() { return {0}; }
-    void apply_lazy(Lazy d, int l, int r) {
-        if(d.v) v = r-l-v;
-    }
+    void apply_lazy(Lazy d, int l, int r) { s = (d.v%2 ? r-l-s : s); }
 };
-Lazy operator+ (Lazy a, Lazy b) { return {(a.v+b.v)%2}; }
-Mono operator+ (Mono a, Mono b) { return {a.v+b.v}; }
+Lazy operator+ (Lazy a, Lazy b) { return {a.v+b.v}; }
+Mono operator+ (Mono a, Mono b) { return {a.s+b.s}; }
 struct SegTreeLazy {
     int len;
     vector<Mono> data;
@@ -48,21 +46,8 @@ struct SegTreeLazy {
         return query(1, 0, len);
     }
     int find(int k) {
-        int x = 1, l = 0, r = len;
-        while(x < len) {
-            push(x, l, r);
-            int m = l+((r-l)>>1);
-            push(x<<1, l, m); push(x<<1|1, m, r);
-            if(data[x<<1].v > k) {
-                x = x<<1;
-                r = m;
-            } else {
-                k -= data[x<<1].v;
-                x = x<<1|1;
-                l = m;
-            }
-        }
-        return x-len;
+        ql = 0, qr = len;
+        return find(1, 0, len, k);
     }
     void push(int i, int l, int r) {
         if (lazy[i].is_zero()) return;
@@ -80,6 +65,15 @@ struct SegTreeLazy {
         int m = (l+r)>>1;
         return query(i<<1, l, m)+query(i<<1|1, m, r);
     }
+    int find(int i, int l, int r, int k) {
+        if(i >= len) return i-len;
+        push(i, l, r);
+        int m = (l+r)>>1;
+        push(i<<1, l, m);
+        push(i<<1|1, m, r);
+        if(data[i<<1].s > k) return find(i<<1, l, m, k);
+        else return find(i<<1|1, m, r, k-data[i<<1].s);
+    }
     void update(int i, int l, int r, Lazy x) {
         if (l == r) return;
         push(i, l, r);
@@ -89,11 +83,10 @@ struct SegTreeLazy {
             push(i, l, r);
             return;
         }
-        int m = (l+r)>>1;
+        int m = l+((r-l)>>1);
         update(i<<1, l, m, x); update(i<<1|1, m, r, x);
         data[i] = data[i<<1]+data[i<<1|1];
     }
-
 };
 
 void solve() {

@@ -16,7 +16,7 @@ struct Lazy {
 struct Mono {
     int v;
     static Mono zero() { return {0}; }
-    void apply_lazy(Lazy d, int l, int r) { v += d.v*(r-l); }
+    void apply_lazy(Lazy d, int l, int r) { v += (r-l)*d.v; }
 };
 Lazy operator+ (Lazy a, Lazy b) { return {a.v+b.v}; }
 Mono operator+ (Mono a, Mono b) { return {a.v+b.v}; }
@@ -34,7 +34,7 @@ struct SegTreeLazy {
         data.assign(2*len, Mono::zero());
         lazy.assign(2*len, Lazy::zero());
         for (int i = 0; i < n; ++i) data[i+len] = a[i];
-        for (int i = len-1; i >= 1; --i) data[i] = data[i*2]+data[i*2+1];
+        for (int i = len-1; i >= 1; --i) data[i] = data[i<<1]+data[i<<1|1];
     }
     int ql, qr;
     void update(int l, int r, Lazy x) {
@@ -70,7 +70,7 @@ struct SegTreeLazy {
             push(i, l, r);
             return;
         }
-        int m = (l+r)>>1;
+        int m = l+((r-l)>>1);
         update(i<<1, l, m, x); update(i<<1|1, m, r, x);
         data[i] = data[i<<1]+data[i<<1|1];
     }
@@ -80,16 +80,16 @@ void solve() {
 
     int n, m; cin >> n >> m;
 
-    SegTreeLazy seg(n);
+    SegTreeLazy seglaz(n);
 
     while(m--) {
         int op; cin >> op;
         if(op == 1) {
             int l, r, v; cin >> l >> r >> v;
-            seg.update(l, r, {v});
+            seglaz.update(l, r, {v});
         } else {
             int l, r; cin >> l >> r;
-            cout << seg.query(l, r).v << '\n';
+            cout << seglaz.query(l, r).v << '\n';
         }
     }
     
